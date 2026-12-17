@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Splendid-Blog</title>
+    <link rel="shortcut icon" href="./images/blogicon.png" type="image/x-icon">
+    <style>
+
+        *{
+            margin: 0;
+            padding: 0;
+        }
+        .postme{
+            border: none;
+            border-radius: 50px;
+            background-color: blue;
+            color: white;
+            padding: 12px 10px;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+        }
+        form{
+            z-index: 3;
+            position: fixed;
+            left: 10px;
+            top: 100px;
+            width: 97%;
+            height: 80%;
+            border: solid 1px black;
+            border-radius: 15px;
+            padding: 10px 15px;
+            border-radius: 10px; 
+            background-color: grey;
+            
+        }
+        form label{
+            display: block;
+            font-weight: bold;
+            font-size: 25px;
+            
+        }
+
+        form textarea{
+            height: 300px;
+            border-radius: 3px;
+        }
+         form textarea, form input, form button{width: 98%;}
+
+        form button{
+            margin-top: 50px;
+            background-color: blue;
+            color: white;
+            padding: 10px 8px;
+            border: none;
+            border-radius: 20px;
+        }
+        form input{
+            margin-bottom: 12px;
+            border: solid 1px rgb(3, 3, 252);
+            border-radius: 5px;
+        }
+        input, textarea{padding: 8px 10px;}
+
+        input:focus{border: solid 1px blue;}
+        input::placeholder{
+            font-style: italic;
+            color: grey;
+            padding: 5px;
+        }
+        button:hover{
+            background-color: rgb(80, 80, 168);
+        }
+        .form-btn:hover{background-color: rgb(80, 80, 168);}
+
+        .hot-gist{
+            background-color: blue;
+            color: white;
+            padding: 20px 7px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 8px 0 rgba(226, 9, 9, 0.2), 0 6px 20px 0 rgba(0, 0, 0, 0.19) ;
+            
+        }
+        #hot{
+            padding: 10px 7px;
+            margin-bottom: 10px;
+        }
+        
+        .vdm h2{
+            margin-bottom: 10px;
+            font-size: 23px;
+        }
+        .vdm p{margin-bottom: 25px;
+            font-size: 20px;
+        }
+
+        @media(max-width: 764px){
+            form{
+                width: 90%;
+                left: 0;
+                bottom: 10px;
+                height: 100vh;
+            }
+            form input, form textarea{
+                width: 90%;
+                font-size: 15px;
+            }
+            form button{
+                margin-bottom: 20px;
+            }
+        }
+
+    
+
+    </style>
+
+
+</head>
+<body onload="fetchPosts()">
+    <div class="hot-gist" ><h1>Hot Gist</h1></div>
+    <div id="hot"></div>
+
+    <form id="postF" action="" style="display: none;">
+        <label for="">Title</label><br>
+        <input id="postT" type="text" placeholder="Post tiltle" value="">
+        <label for="">Post</label> <br>
+        <textarea name="" id="textA" placeholder="What is on your mind?..."></textarea>
+        <button class="form-btn" type="submit">Publish</button>
+
+        <p id="para"></p>
+    </form>
+
+    <button id="cpost" class="postme">Create Post</button>
+
+
+    <script>
+        const hotGist = document.getElementById('hot');
+
+        async function fetchPosts() {
+        
+        try {
+            const response =await fetch('/posts');
+
+            const data = await response.json();
+
+            console.log(data);
+
+            const post = document.createElement('div')
+            
+
+           const latestPost = data.forEach(p => {
+
+                const title = document.createElement('h2');
+                const para = document.createElement('p');
+                const para2 = document.createElement('p')
+
+                para.textContent = p.id;
+                para2.textContent = p.content;
+                title.textContent = p.title;
+
+                post.appendChild(title);
+                post.appendChild(para2);
+            });
+
+            hotGist.appendChild(post);
+            post.setAttribute('class', 'vdm')
+            
+        } catch (error) {
+            console.error(error.message);
+        }
+        }
+
+        //post javascript
+        const posting = document.getElementById('postT');
+        const writing = document.getElementById('textA');
+        const postForm = document.getElementById('postF');
+        let postReply = document.getElementById('para');
+        const postMe = document.getElementById('cpost')
+
+        postForm.addEventListener('submit', handlePost);
+         async function handlePost(event) {
+            event.preventDefault();
+            //alert('i got clicked')
+            try {
+                const response =  await fetch('/create-post', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        title: posting.value,
+                        content: writing.value
+                    })
+                    
+                    
+                });
+                
+                const data = await response.json();
+
+                if (data.ok) {
+                    postForm.style.display = "none";
+                }
+
+
+                
+            } catch (error) {
+                postReply.innerHTML = data.message;
+                postReply.style.color='red'
+                console.error(error.message)
+            }
+        }
+         postMe.addEventListener('click', handleClick);
+         function handleClick() {
+            postForm.style.display = 'block'
+            
+         }
+  
+
+    </script>
+</body>
+</html>
